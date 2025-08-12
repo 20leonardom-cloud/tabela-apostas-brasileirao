@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Bolão Brasileirão 2025</title>
+<style>
+  body { font-family: Arial, sans-serif; background-color: #f0f6ff; padding: 20px; }
+  h1, h2 { text-align: center; margin: 10px 0; }
+  .totais {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    font-weight: bold;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  th { background-color: #007BFF; color: white; }
+  .exato { background-color: #006400; color: white; }
+  .quase { background-color: #90EE90; }
+  .errou { background-color: #FF6347; color: white; }
+  /* Linha separadora da rodada */
+  .rodada-header {
+    background-color: #cce5ff;
+    font-weight: bold;
+    color: #004085;
+    text-align: left;
+    font-size: 1.1em;
+  }
+  /* A linha de rodada-header vai ocupar toda a largura da tabela e tem uma célula com colspan */
+</style>
+</head>
+<body>
+
+<h1>Bolão Brasileirão 2025 – Rodadas 20 a 38</h1>
+<div class="totais">
+  <div id="placarLeo">Léo – Pontos: 0 | Exatos: 0 | Quases: 0</div>
+  <div id="placarBruno">Bruno – Pontos: 0 | Exatos: 0 | Quases: 0</div>
+</div>
+
+<table id="tabela">
+  <thead>
+    <tr>
+      <th>Rodada</th>
+      <th>Jogo</th>
+      <th>Placar Real</th>
+      <th>Aposta Léo</th>
+      <th>Resultado Léo</th>
+      <th>Pontos Léo</th>
+      <th>Aposta Bruno</th>
+      <th>Resultado Bruno</th>
+      <th>Pontos Bruno</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+  const calendario = {
+    20: ['Fluminense x Fortaleza','Botafogo x Palmeiras','Corinthians x Bahia','Santos x Vasco da Gama','Mirassol x Cruzeiro','Atlético-MG x Grêmio','Internacional x Flamengo','Vitória x Juventude','Ceará x Red Bull Bragantino','Sport x São Paulo'],
+    21: ['Flamengo x Vitória','Vasco da Gama x Corinthians','Palmeiras x Sport','São Paulo x Atlético-MG','Red Bull Bragantino x Fluminense','Cruzeiro x Internacional','Grêmio x Ceará','Bahia x Santos','Fortaleza x Mirassol','Juventude x Botafogo'],
+    22: ['Flamengo x Grêmio','Botafogo x Red Bull Bragantino','Corinthians x Palmeiras','Santos x Fluminense','Mirassol x Bahia','Cruzeiro x São Paulo','Internacional x Fortaleza','Vitória x Atlético-MG','Ceará x Juventude','Sport x Vasco da Gama'],
+    23: ['Fluminense x Corinthians','Vasco x Ceará','Palmeiras x Internacional','São Paulo x Botafogo','Red Bull Bragantino x Sport','Atlético-MG x Santos','Grêmio x Mirassol','Bahia x Cruzeiro','Fortaleza x Vitória','Juventude x Flamengo'],
+    24: ['Flamengo x Vasco da Gama','Botafogo x Atlético-MG','Palmeiras x Fortaleza','Santos x São Paulo','Mirassol x Juventude','Cruzeiro x Red Bull Bragantino','Internacional x Grêmio','Vitória x Fluminense','Ceará x Bahia','Sport x Corinthians'],
+    25: ['Fluminense x Botafogo','Vasco x Cruzeiro','Corinthians x Flamengo','São Paulo x Ceará','Red Bull Bragantino x Santos','Atlético-MG x Mirassol','Grêmio x Vitória','Bahia x Palmeiras','Fortaleza x Sport','Juventude x Internacional'],
+    26: ['Flamengo x Cruzeiro','Botafogo x Bahia','Palmeiras x Vasco da Gama','Santos x Grêmio','Mirassol x Red Bull Bragantino','Atlético-MG x Juventude','Internacional x Corinthians','Vitória x Ceará','Fortaleza x São Paulo','Sport x Fluminense'],
+    27: ['Fluminense x Atlético-MG','Vasco x Vitória','Corinthians x Mirassol','São Paulo x Palmeiras','Red Bull Bragantino x Grêmio','Cruzeiro x Sport','Internacional x Botafogo','Bahia x Flamengo','Ceará x Santos','Juventude x Fortaleza'],
+    28: ['Fluminense x Juventude','Botafogo x Flamengo','Palmeiras x Red Bull Bragantino','Santos x Corinthians','Mirassol x Internacional','Atlético-MG x Cruzeiro','Grêmio x São Paulo','Vitória x Bahia','Fortaleza x Vasco da Gama','Sport x Ceará'],
+    29: ['Flamengo x Palmeiras','Vasco x Fluminense','Corinthians x Atlético-MG','Santos x Vitória','Mirassol x São Paulo','Cruzeiro x Fortaleza','Internacional x Sport','Bahia x Grêmio','Ceará x Botafogo','Juventude x Red Bull Bragantino'],
+    30: ['Fluminense x Internacional','Botafogo x Santos','Palmeiras x Cruzeiro','São Paulo x Bahia','Red Bull Bragantino x Vasco da Gama','Atlético-MG x Ceará','Grêmio x Juventude','Vitória x Corinthians','Fortaleza x Flamengo','Sport x Mirassol'],
+    31: ['Flamengo x Sport','Vasco x São Paulo','Corinthians x Grêmio','Santos x Fortaleza','Mirassol x Botafogo','Cruzeiro x Vitória','Internacional x Atlético-MG','Bahia x Red Bull Bragantino','Ceará x Fluminense','Juventude x Palmeiras'],
+    32: ['Fluminense x Mirassol','Botafogo x Vasco da Gama','Palmeiras x Santos','São Paulo x Flamengo','Red Bull Bragantino x Corinthians','Atlético-MG x Bahia','Grêmio x Cruzeiro','Vitória x Internacional','Ceará x Fortaleza','Sport x Juventude'],
+    33: ['Flamengo x Santos','Vasco x Juventude','Corinthians x Ceará','São Paulo x Red Bull Bragantino','Mirassol x Palmeiras','Cruzeiro x Fluminense','Internacional x Bahia','Vitória x Botafogo','Fortaleza x Grêmio','Sport x Atlético-MG'],
+    34: ['Fluminense x Flamengo','Botafogo x Sport','Corinthians x São Paulo','Santos x Mirassol','Red Bull Bragantino x Vitória','Atlético-MG x Palmeiras','Grêmio x Vasco da Gama','Bahia x Fortaleza','Ceará x Internacional','Juventude x Cruzeiro'],
+    35: ['Flamengo x Red Bull Bragantino','Botafogo x Grêmio','Palmeiras x Fluminense','São Paulo x Juventude','Mirassol x Ceará','Cruzeiro x Corinthians','Internacional x Santos','Bahia x Vasco da Gama','Fortaleza x Atlético-MG','Sport x Vitória'],
+    36: ['Fluminense x São Paulo','Vasco da Gama x Internacional','Corinthians x Botafogo','Santos x Sport','Red Bull Bragantino x Fortaleza','Atlético-MG x Flamengo','Grêmio x Palmeiras','Vitória x Mirassol','Ceará x Cruzeiro','Juventude x Bahia'],
+    37: ['Flamengo x Ceará','Vasco da Gama x Mirassol','Palmeiras x Vitória','São Paulo x Internacional','Red Bull Bragantino x Atlético-MG','Cruzeiro x Botafogo','Grêmio x Fluminense','Bahia x Sport','Fortaleza x Corinthians','Juventude x Santos'],
+    38: ['Fluminense x Bahia','Botafogo x Fortaleza','Corinthians x Juventude','Santos x Cruzeiro','Mirassol x Flamengo','Atlético-MG x Vasco da Gama','Internacional x Red Bull Bragantino','Vitória x São Paulo','Ceará x Palmeiras','Sport x Grêmio']
+  };
+
+  const tbody = document.querySelector('#tabela tbody');
+  const STORAGE_KEY = 'bolaoBrasileirao2025';
+
+  function montarTabela() {
+    tbody.innerHTML = '';
+    for (const rodada in calendario) {
+      // Linha de cabeçalho da rodada
+      const trRodada = document.createElement('tr');
+      trRodada.classList.add('rodada-header');
+      trRodada.innerHTML = `<td colspan="9">Rodada ${rodada}</td>`;
+      tbody.appendChild(trRodada);
+
+      calendario[rodada].forEach(jogo => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${rodada}</td>
+          <td>${jogo}</td>
+          <td contenteditable="true"></td>
+          <td contenteditable="true"></td>
+          <td></td>
+          <td></td>
+          <td contenteditable="true"></td>
+          <td></td>
+          <td></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+
+  function analisarPlacar(real, aposta) {
+    if (!/^\d+x\d+$/.test(real) || !/^\d+x\d+$/.test(aposta)) return ["", 0];
+    const [aR, bR] = real.split("x").map(Number);
+    const [aA, bA] = aposta.split("x").map(Number);
+    if (aR === aA && bR === bA) return ["exato", 2];
+    const vencedorR = aR === bR ? "empate" : (aR > bR ? "A" : "B");
+    const vencedorA = aA === bA ? "empate" : (aA > bA ? "A" : "B");
+    if (vencedorR === vencedorA) return ["quase", 1];
+    return ["errou", 0];
+  }
+
+  function atualizarTabela() {
+    let pontosL=0, exL=0, qaL=0;
+    let pontosB=0, exB=0, qaB=0;
+
+    tbody.querySelectorAll('tr').forEach(row => {
+      if(row.classList.contains('rodada-header')) return; // pula linhas de cabeçalho
+
+      const real = row.cells[2].innerText.trim();
+      const leo = row.cells[3].innerText.trim();
+      const bruno = row.cells[6].innerText.trim();
+
+      const [resL, ptsL] = analisarPlacar(real, leo);
+      row.cells[4].innerText = resL; row.cells[5].innerText = ptsL; row.cells[4].className = resL;
+      pontosL += ptsL; if (resL === "exato") exL++; else if (resL === "quase") qaL++;
+
+      const [resB, ptsB] = analisarPlacar(real, bruno);
+      row.cells[7].innerText = resB; row.cells[8].innerText = ptsB; row.cells[7].className = resB;
+      pontosB += ptsB; if (resB === "exato") exB++; else if (resB === "quase") qaB++;
+    });
+
+    document.getElementById('placarLeo').innerText =
+      `Léo – Pontos: ${pontosL} | Exatos: ${exL} | Quases: ${qaL}`;
+    document.getElementById('placarBruno').innerText =
+      `Bruno – Pontos: ${pontosB} | Exatos: ${exB} | Quases: ${qaB}`;
+
+    salvarDados();
+  }
+
+  function salvarDados() {
+    const dados = [];
+    tbody.querySelectorAll('tr').forEach(row => {
+      if(row.classList.contains('rodada-header')) return; // pula linhas de cabeçalho
+      dados.push({
+        placarReal: row.cells[2].innerText.trim(),
+        apostaLeo: row.cells[3].innerText.trim(),
+        apostaBruno: row.cells[6].innerText.trim()
+      });
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+  }
+
+  function carregarDados() {
+    const dados = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!dados) return;
+    let idx = 0;
+    const linhas = tbody.querySelectorAll('tr');
+    for (const row of linhas) {
+      if(row.classList.contains('rodada-header')) continue;
+      if (!dados[idx]) break;
+      row.cells[2].innerText = dados[idx].placarReal;
+      row.cells[3].innerText = dados[idx].apostaLeo;
+      row.cells[6].innerText = dados[idx].apostaBruno;
+      idx++;
+    }
+  }
+
+  montarTabela();
+  carregarDados();
+  atualizarTabela();
+
+  tbody.addEventListener('input', atualizarTabela);
+
+</script>
+
+</body>
+</html>
